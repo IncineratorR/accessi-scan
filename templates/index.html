@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccessiScan - Web Accessibility Audit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+    <header class="border-b border-gray-800 bg-gray-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-universal-access text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-sky-400 to-blue-400 bg-clip-text text-transparent">AccessiScan</h1>
+                <p class="text-xs text-gray-500">WCAG 2.1 Accessibility Audit Tool</p>
+            </div>
+        </div>
+    </header>
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold mb-3">Make the Web <span class="bg-gradient-to-r from-sky-400 to-blue-400 bg-clip-text text-transparent">Accessible</span> for Everyone</h2>
+            <p class="text-gray-400 max-w-xl mx-auto">Audit HTML for WCAG 2.1 compliance. Check alt texts, headings, forms, landmarks, color contrast, and more.</p>
+        </div>
+        <div class="flex gap-2 mb-6">
+            <button onclick="switchTab('audit')" id="tab-audit" class="px-4 py-2 rounded-lg text-sm font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">HTML Audit</button>
+            <button onclick="switchTab('contrast')" id="tab-contrast" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-300">Color Contrast</button>
+        </div>
+        <div id="panel-audit">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <textarea id="htmlInput" rows="14" class="w-full bg-gray-900 border border-gray-800 rounded-xl p-4 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-sky-500/50 placeholder-gray-600"
+                        placeholder="Paste your HTML code here for accessibility audit..."></textarea>
+                    <div class="flex gap-3">
+                        <button onclick="document.getElementById('htmlInput').value='<!DOCTYPE html>\n<html>\n<head><title></title></head>\n<body>\n<div>\n<img src=&quot;hero.jpg&quot;>\n<h3>Welcome</h3>\n<input type=&quot;text&quot;>\n<a href=&quot;#&quot;></a>\n<p style=&quot;color:#999;background:#aaa&quot;>Low contrast text</p>\n</div>\n</body>\n</html>'" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-xs text-gray-400">Bad HTML Example</button>
+                        <button onclick="auditHTML()" class="flex-1 bg-gradient-to-r from-sky-600 to-blue-600 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                            <i class="fas fa-search"></i> Audit HTML
+                        </button>
+                    </div>
+                </div>
+                <div id="auditResults" class="space-y-4">
+                    <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center">
+                        <i class="fas fa-universal-access text-4xl text-gray-700 mb-4"></i>
+                        <p class="text-gray-500">Submit HTML to audit for accessibility</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="panel-contrast" class="hidden">
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 max-w-lg mx-auto">
+                <h3 class="font-semibold mb-4">WCAG Color Contrast Checker</h3>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div><label class="text-xs text-gray-400">Foreground</label><input type="color" id="fg" value="#333333" class="w-full h-12 rounded-lg cursor-pointer mt-1"><input type="text" id="fgHex" value="#333333" class="w-full bg-gray-800 rounded-lg px-3 py-1 text-xs text-center mt-1 font-mono"></div>
+                    <div><label class="text-xs text-gray-400">Background</label><input type="color" id="bg" value="#ffffff" class="w-full h-12 rounded-lg cursor-pointer mt-1"><input type="text" id="bgHex" value="#ffffff" class="w-full bg-gray-800 rounded-lg px-3 py-1 text-xs text-center mt-1 font-mono"></div>
+                </div>
+                <div id="contrastPreview" class="rounded-lg p-6 text-center mb-4" style="background:#ffffff;color:#333333">
+                    <p class="text-lg font-semibold">Preview Text (Normal)</p>
+                    <p class="text-sm">This is how your text will look</p>
+                </div>
+                <button onclick="checkContrast()" class="w-full bg-sky-600 hover:bg-sky-500 py-3 rounded-xl text-sm font-semibold transition">Check Contrast</button>
+                <div id="contrastResults" class="mt-4"></div>
+            </div>
+        </div>
+    </main>
+    <script>
+    function switchTab(t){document.querySelectorAll('[id^=panel-]').forEach(p=>p.classList.add('hidden'));document.getElementById('panel-'+t).classList.remove('hidden');document.querySelectorAll('[id^=tab-]').forEach(b=>{b.className='px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-300'});document.getElementById('tab-'+t).className='px-4 py-2 rounded-lg text-sm font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20';}
+    document.getElementById('fg').addEventListener('input',e=>{document.getElementById('fgHex').value=e.target.value;updatePreview()});
+    document.getElementById('bg').addEventListener('input',e=>{document.getElementById('bgHex').value=e.target.value;updatePreview()});
+    function updatePreview(){const p=document.getElementById('contrastPreview');p.style.color=document.getElementById('fg').value;p.style.background=document.getElementById('bg').value;}
+    
+    async function auditHTML(){
+        const html=document.getElementById('htmlInput').value.trim();if(!html)return;
+        try{const res=await fetch('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({html})});const d=await res.json();const gc={A:'#10b981',B:'#34d399',C:'#f59e0b',D:'#f97316',F:'#ef4444'};const sc={critical:'#ef4444',high:'#f97316',medium:'#f59e0b',low:'#10b981'};
+        document.getElementById('auditResults').innerHTML=`
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
+                <div class="text-6xl font-black mb-2" style="color:${gc[d.grade]}">${d.grade}</div>
+                <p class="text-gray-400 text-sm">Score: ${d.score}/100 • WCAG: ${d.wcag_level}</p>
+                <div class="grid grid-cols-4 gap-2 mt-4">${Object.entries(d.summary).filter(([k])=>['critical','high','medium','low'].includes(k)).map(([k,v])=>`<div class="bg-gray-800/50 rounded-lg p-2"><div class="text-lg font-bold" style="color:${sc[k]}">${v}</div><div class="text-xs text-gray-500 capitalize">${k}</div></div>`).join('')}</div>
+            </div>
+            ${d.issues.length?`<div class="bg-gray-900 border border-gray-800 rounded-xl p-6"><h3 class="font-semibold mb-4">${d.issues.length} Issues Found</h3>${d.issues.map(i=>`<div class="mb-3 bg-gray-800/30 rounded-lg p-4"><div class="flex justify-between mb-1"><span class="text-sm font-medium text-gray-200">${i.title}</span><div class="flex gap-2"><span class="text-xs px-2 py-0.5 rounded" style="background:${sc[i.severity]}15;color:${sc[i.severity]}">${i.severity}</span><span class="text-xs px-2 py-0.5 bg-gray-700 rounded text-gray-400">WCAG ${i.rule}</span></div></div><p class="text-xs text-gray-400">${i.description}</p><p class="text-xs text-emerald-500 mt-1">Fix: ${i.fix}</p></div>`).join('')}</div>`:''}
+            ${d.passes.length?`<div class="bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-6"><h3 class="font-semibold text-emerald-400 mb-3">✅ Passed Checks</h3>${d.passes.map(p=>`<p class="text-sm text-gray-300 mb-1">✓ ${p.title}</p>`).join('')}</div>`:''}
+        `;}catch(e){console.error(e);}
+    }
+    
+    async function checkContrast(){
+        const fg=document.getElementById('fgHex').value;const bg=document.getElementById('bgHex').value;
+        try{const res=await fetch('/api/contrast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({foreground:fg,background:bg})});const d=await res.json();
+        document.getElementById('contrastResults').innerHTML=`
+            <div class="text-center mb-4"><span class="text-3xl font-black">${d.contrast_ratio}:1</span><span class="ml-2 px-2 py-1 rounded text-xs font-bold ${d.rating==='Excellent'?'bg-emerald-500/10 text-emerald-400':d.rating==='Good'?'bg-green-500/10 text-green-400':d.rating==='Fair'?'bg-yellow-500/10 text-yellow-400':'bg-red-500/10 text-red-400'}">${d.rating}</span></div>
+            ${Object.entries(d.details).map(([k,v])=>`<p class="text-sm text-gray-300 mb-1">${k.replace(/_/g,' ')}: ${v}</p>`).join('')}
+        `;}catch(e){console.error(e);}
+    }
+    </script>
+</body>
+</html>
